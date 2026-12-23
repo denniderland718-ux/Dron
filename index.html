@@ -6,230 +6,98 @@
 <title>Счётчик сбитых дронов</title>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
-
     :root {
-        --bg: #08090c;
-        --panel: rgba(16, 18, 24, 0.78);
-        --border: #1e2230;
-        --accent: #f59e0b;
-        --accent-2: #ef4444;
-        --text: #ffffff;
-        --muted: #7b8094;
-        --green: #22c55e;
+        --bg: #08090c; --panel: rgba(16, 18, 24, 0.78); --accent: #f59e0b;
+        --accent-2: #ef4444; --text: #ffffff; --muted: #7b8094; --green: #22c55e;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-
     body {
-        background: var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
-        overflow-x: hidden;
-        position: relative;
+        background: var(--bg); color: var(--text); min-height: 100vh;
+        display: flex; align-items: center; justify-content: center; padding: 24px;
+        overflow-x: hidden; position: relative;
     }
-
     body::before {
-        content: '';
-        position: fixed;
-        inset: 0;
+        content: ''; position: fixed; inset: 0;
         background: url('https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
-        z-index: -3;
-        filter: saturate(1.1) brightness(0.45);
+        z-index: -3; filter: saturate(1.1) brightness(0.45);
         animation: slowZoom 26s ease-in-out infinite alternate;
     }
-    @keyframes slowZoom {
-        from { transform: scale(1); }
-        to { transform: scale(1.08); }
-    }
-
+    @keyframes slowZoom { from { transform: scale(1); } to { transform: scale(1.08); } }
     body::after {
-        content: '';
-        position: fixed;
-        inset: 0;
+        content: ''; position: fixed; inset: 0;
         background:
             radial-gradient(circle at 20% 20%, rgba(245,158,11,0.18), transparent 45%),
             radial-gradient(circle at 80% 80%, rgba(239,68,68,0.18), transparent 45%),
             rgba(4, 5, 8, 0.72);
-        pointer-events: none;
-        z-index: -2;
+        pointer-events: none; z-index: -2;
     }
-
-    .view {
-        position: relative;
-        z-index: 1;
-        display: none;
-        width: 100%;
-        max-width: 560px;
-    }
+    .view { position: relative; z-index: 1; display: none; width: 100%; max-width: 560px; }
     .view.active { display: block; }
-
     .card {
-        background: var(--panel);
-        backdrop-filter: blur(18px) saturate(150%);
+        background: var(--panel); backdrop-filter: blur(18px) saturate(150%);
         -webkit-backdrop-filter: blur(18px) saturate(150%);
-        border: 1px solid rgba(255,255,255,0.09);
-        border-radius: 26px;
-        padding: 46px 52px;
-        width: 100%;
-        text-align: center;
+        border: 1px solid rgba(255,255,255,0.09); border-radius: 26px;
+        padding: 46px 52px; width: 100%; text-align: center;
         box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
     }
-
     .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 7px 16px;
-        border-radius: 999px;
-        background: rgba(245,158,11,0.12);
-        border: 1px solid rgba(245,158,11,0.35);
-        color: #fbbf24;
-        font-size: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-bottom: 22px;
+        display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px;
+        border-radius: 999px; background: rgba(245,158,11,0.12);
+        border: 1px solid rgba(245,158,11,0.35); color: #fbbf24;
+        font-size: 12px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 1px; margin-bottom: 22px;
     }
-    .badge.admin {
-        background: rgba(239,68,68,0.12);
-        border-color: rgba(239,68,68,0.35);
-        color: #f87171;
-    }
+    .badge.admin { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.35); color: #f87171; }
     .badge .dot {
-        width: 7px; height: 7px; border-radius: 50%;
-        background: var(--green);
-        box-shadow: 0 0 10px var(--green);
-        animation: pulse 1.6s infinite;
+        width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+        box-shadow: 0 0 10px var(--green); animation: pulse 1.6s infinite;
     }
-    @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.35; }
-    }
-
-    h1 {
-        font-size: 26px;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        margin-bottom: 8px;
-    }
-
-    .sub {
-        color: var(--muted);
-        font-size: 14px;
-        margin-bottom: 34px;
-    }
-
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 34px; }
     .counter {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 96px;
-        font-weight: 700;
-        line-height: 1;
-        color: #fff;
-        text-shadow: 0 0 40px rgba(245,158,11,0.45);
-        transition: transform 0.15s ease;
-        margin-bottom: 10px;
-        letter-spacing: -3px;
+        font-family: 'JetBrains Mono', monospace; font-size: 96px; font-weight: 700;
+        line-height: 1; color: #fff; text-shadow: 0 0 40px rgba(245,158,11,0.45);
+        transition: transform 0.15s ease; margin-bottom: 10px; letter-spacing: -3px;
     }
     .counter.bump { transform: scale(1.04); }
-
     .counter-label {
-        font-size: 13px;
-        text-transform: uppercase;
-        letter-spacing: 3px;
-        color: var(--muted);
-        font-weight: 600;
-        margin-bottom: 34px;
+        font-size: 13px; text-transform: uppercase; letter-spacing: 3px;
+        color: var(--muted); font-weight: 600; margin-bottom: 34px;
     }
-
-    .controls {
-        display: flex;
-        gap: 12px;
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-
+    .controls { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .btn {
-        border: none;
-        cursor: pointer;
-        font-family: inherit;
-        font-weight: 800;
-        font-size: 15px;
-        padding: 15px 28px;
-        border-radius: 14px;
+        border: none; cursor: pointer; font-family: inherit; font-weight: 800;
+        font-size: 15px; padding: 15px 28px; border-radius: 14px;
         transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        flex: 1;
-        min-width: 140px;
+        text-decoration: none; display: inline-flex; align-items: center;
+        justify-content: center; gap: 8px; flex: 1; min-width: 140px;
     }
     .btn:active { transform: scale(0.96); }
-
     .btn-primary {
         background: linear-gradient(135deg, var(--accent), var(--accent-2));
-        color: #fff;
-        box-shadow: 0 10px 28px rgba(245,158,11,0.35);
+        color: #fff; box-shadow: 0 10px 28px rgba(245,158,11,0.35);
     }
-    .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 16px 36px rgba(245,158,11,0.5);
-    }
-
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(245,158,11,0.5); }
     .btn-ghost {
-        background: rgba(255,255,255,0.06);
-        border: 1px solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
         color: var(--muted);
     }
-    .btn-ghost:hover {
-        color: #fff;
-        border-color: rgba(255,255,255,0.25);
-    }
-
+    .btn-ghost:hover { color: #fff; border-color: rgba(255,255,255,0.25); }
     .footer {
-        margin-top: 30px;
-        padding-top: 22px;
-        border-top: 1px solid rgba(255,255,255,0.08);
-        display: flex;
-        justify-content: space-between;
-        font-size: 12px;
-        color: var(--muted);
+        margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.08);
+        display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
     }
-    .footer span b {
-        color: #fbbf24;
-        font-family: 'JetBrains Mono', monospace;
-    }
-
+    .footer span b { color: #fbbf24; font-family: 'JetBrains Mono', monospace; }
     .pass-input {
-        width: 100%;
-        padding: 15px 18px;
-        border-radius: 14px;
-        border: 1px solid rgba(255,255,255,0.12);
-        background: rgba(255,255,255,0.04);
-        color: #fff;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 18px;
-        text-align: center;
-        letter-spacing: 4px;
-        outline: none;
-        margin-bottom: 16px;
-        transition: border-color 0.2s;
+        width: 100%; padding: 15px 18px; border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04);
+        color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 18px;
+        text-align: center; letter-spacing: 4px; outline: none;
+        margin-bottom: 16px; transition: border-color 0.2s;
     }
     .pass-input:focus { border-color: var(--accent); }
-
-    .error {
-        color: #f87171;
-        font-size: 13px;
-        font-weight: 600;
-        margin-top: 14px;
-        min-height: 18px;
-    }
-
+    .error { color: #f87171; font-size: 13px; font-weight: 600; margin-top: 14px; min-height: 18px; }
     @media (max-width: 480px) {
         .card { padding: 32px 22px; }
         .counter { font-size: 64px; }
@@ -240,24 +108,16 @@
 </head>
 <body>
 
-<!-- Главная -->
 <div class="view active" id="viewMain">
     <div class="card">
-        <div class="badge">
-            <span class="dot"></span>
-            Счётчик активен
-        </div>
-
+        <div class="badge"><span class="dot"></span> Счётчик активен</div>
         <h1>Сбитые дроны</h1>
         <div class="sub">Счётчик обновляется из админ-панели</div>
-
         <div class="counter" id="counterMain">0</div>
         <div class="counter-label">Всего поражено</div>
-
         <div class="controls">
             <button class="btn btn-ghost" onclick="showView('login')">Админ-панель</button>
         </div>
-
         <div class="footer">
             <span>Серия: <b id="streakMain">0</b></span>
             <span>Рекорд: <b id="bestMain">0</b></span>
@@ -265,13 +125,11 @@
     </div>
 </div>
 
-<!-- Вход -->
 <div class="view" id="viewLogin">
     <div class="card">
         <div class="badge admin">Admin</div>
         <h1>Вход в админку</h1>
         <div class="sub">Введите пароль для доступа</div>
-
         <input type="password" class="pass-input" id="passInput" placeholder="••••" maxlength="12" autocomplete="off">
         <div class="controls">
             <button class="btn btn-primary" onclick="tryLogin()">Войти</button>
@@ -281,21 +139,17 @@
     </div>
 </div>
 
-<!-- Админка -->
 <div class="view" id="viewAdmin">
     <div class="card">
         <div class="badge admin">Admin</div>
         <h1>Админ-панель</h1>
         <div class="sub">Добавляй сбитые дроны вручную</div>
-
         <div class="counter" id="counterAdmin">0</div>
         <div class="counter-label">Текущий счёт</div>
-
         <div class="controls">
             <button class="btn btn-primary" onclick="addDrone(1)">+1 дрон</button>
             <button class="btn btn-ghost" onclick="resetCounters()">Сбросить</button>
         </div>
-
         <div class="controls" style="margin-top:12px;">
             <button class="btn btn-ghost" onclick="showView('main')">На главную</button>
             <button class="btn btn-ghost" onclick="logout()">Выйти</button>
@@ -304,6 +158,10 @@
 </div>
 
 <script>
+    const BIN_ID = '6b2b4de020bef432c74080bf';
+    const API_KEY = '$2a$10$2rtjFEA8F8fAX0OLEYt0i.28xRtk9r03RBju4HyLQd/0YE1.CgBJ2';
+    const BIN_URL = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
+
     const PASS = '7821';
 
     const counterMain = document.getElementById('counterMain');
@@ -313,26 +171,46 @@
     const passInput = document.getElementById('passInput');
     const errorText = document.getElementById('errorText');
 
-    function getData() {
-        return {
-            count: parseInt(localStorage.getItem('drone_count') || '0', 10),
-            streak: parseInt(localStorage.getItem('drone_streak') || '0', 10),
-            best: parseInt(localStorage.getItem('drone_best') || '0', 10)
-        };
+    let state = { count: 0, streak: 0, best: 0 };
+
+    async function fetchData() {
+        try {
+            const res = await fetch(BIN_URL + '/latest', {
+                headers: { 'X-Master-Key': API_KEY }
+            });
+            const json = await res.json();
+            const data = json.record || json;
+            state = {
+                count: parseInt(data.count || 0, 10),
+                streak: parseInt(data.streak || 0, 10),
+                best: parseInt(data.best || 0, 10)
+            };
+            render();
+        } catch (e) {
+            console.error('fetch error', e);
+        }
     }
 
-    function saveData(data) {
-        localStorage.setItem('drone_count', data.count);
-        localStorage.setItem('drone_streak', data.streak);
-        localStorage.setItem('drone_best', data.best);
+    async function pushData() {
+        try {
+            await fetch(BIN_URL, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Master-Key': API_KEY
+                },
+                body: JSON.stringify(state)
+            });
+        } catch (e) {
+            console.error('push error', e);
+        }
     }
 
     function render() {
-        const d = getData();
-        counterMain.textContent = d.count;
-        streakMain.textContent = d.streak;
-        bestMain.textContent = d.best;
-        counterAdmin.textContent = d.count;
+        counterMain.textContent = state.count;
+        streakMain.textContent = state.streak;
+        bestMain.textContent = state.best;
+        counterAdmin.textContent = state.count;
     }
 
     function showView(name) {
@@ -364,12 +242,10 @@
         showView('main');
     }
 
-    function addDrone(n) {
-        const d = getData();
-        d.count += n;
-        d.streak += 1;
-        if (d.streak > d.best) d.best = d.streak;
-        saveData(d);
+    async function addDrone(n) {
+        state.count += n;
+        state.streak += 1;
+        if (state.streak > state.best) state.best = state.streak;
         render();
         counterMain.classList.add('bump');
         counterAdmin.classList.add('bump');
@@ -377,27 +253,22 @@
             counterMain.classList.remove('bump');
             counterAdmin.classList.remove('bump');
         }, 150);
+        await pushData();
     }
 
-    function resetCounters() {
-        saveData({ count: 0, streak: 0, best: getData().best });
+    async function resetCounters() {
+        state.count = 0;
+        state.streak = 0;
         render();
+        await pushData();
     }
 
     passInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') tryLogin();
     });
 
-    window.addEventListener('storage', (e) => {
-        if (['drone_count', 'drone_streak', 'drone_best'].includes(e.key)) {
-            render();
-            counterMain.classList.add('bump');
-            setTimeout(() => counterMain.classList.remove('bump'), 150);
-        }
-    });
-
-    setInterval(render, 1000);
-    render();
+    fetchData();
+    setInterval(fetchData, 5000);
 </script>
 
 </body>
